@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>СГМУ • Группа № 9</title>
+
+  <!-- Настройки для добавления на экран "Домой" iPhone (iOS PWA) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="СГМУ • Гр. 9">
+  <meta name="theme-color" content="#DC2626">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23DC2626'/%3E%3Cpath d='M76 38h28v38h38v28h-38v38H76v-38H38V76h38V38z' fill='%23FFFFFF'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23DC2626'/%3E%3Cpath d='M27 14h10v13h13v10H37v13H27V37H14V27h13V14z' fill='%23FFFFFF'/%3E%3C/svg%3E">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            med: {
+              50: '#FEF2F2',
+              100: '#FEE2E2',
+              200: '#FECACA',
+              500: '#EF4444',
+              600: '#DC2626',
+              700: '#B91C1C',
+              900: '#7F1D1D',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Учёт чёлки / Dynamic Island на iPhone */
+    .ios-safe-header {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+    }
+
+    /* Тонкая медицинская сетка на фоне */
+    .med-grid-bg {
+      background-image: radial-gradient(#CBD5E1 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
+    }
+
+    /* Анимация пульса ЭКГ */
+    @keyframes ecgDraw {
+      0% { stroke-dashoffset: 320; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .ecg-line {
+      stroke-dasharray: 320;
+      stroke-dashoffset: 0;
+      animation: ecgDraw 4s linear infinite;
+    }
+
+    /* Плавное появление карточек */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-card {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+
+    /* Подсветка карточки "Сегодня" */
+    .today-card-glow {
+      border-color: #DC2626 !important;
+      box-shadow: 0 10px 25px -5px rgba(220, 38, 38, 0.16), 0 4px 10px -3px rgba(220, 38, 38, 0.08) !important;
+    }
+Так
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="med-grid-bg min-h-screen flex flex-col">
+
+  <!-- Шапка в медицинском стиле (адаптирована под iPhone) -->
+  <header class="ios-safe-header bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-3 flex items-center justify-between gap-2">
+      <!-- Логотип и название -->
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-med-600 flex items-center justify-center text-white shadow-md shadow-red-600/20 shrink-0">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7V3z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 truncate">
+              СГМУ • Группа 9
+            </h1>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-med-50 text-med-700 border border-med-200 shrink-0">
+              1 курс
+            </span>
+          </div>
+          <p id="headerSubStatus" class="text-[11px] sm:text-xs text-slate-500 truncate mt-0.5">
+            Осень–Зима • <span id="headerWeekLabel" class="font-mono font-semibold text-med-600">07.09 – 13.09</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Кнопка "Сегодня" + ЭКГ пульс -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="hidden md:flex items-center text-med-500">
+          <svg class="w-24 h-7" viewBox="0 0 160 36" fill="none">
+            <path class="ecg-line" d="M0 18 H40 L48 18 L53 10 L58 26 L64 4 L71 32 L76 18 L85 18 L90 13 L95 18 H160" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <button id="btnToday" onclick="jumpToToday()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-med-600 hover:bg-med-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-sm shadow-red-600/25 transition cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+          <span>Сегодня</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основной контейнер -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Панель управления: Режимы просмотра + Фильтры -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        
+        <!-- Переключатель режима просмотра -->
+        <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/60 w-full lg:w-auto">
+          <button id="btnViewWeekly" onclick="switchView('weekly')" class="flex-1 lg:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all bg-white text-med-600 shadow-sm">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>По неделям / датам</span>
+          </button>
+          <button id="btnViewSummary" onclick="switchView('summary')" class="flex-1 lg:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <line x1="8" y1="6" x2="21" y2="6"></line>
+              <line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line>
+              <line x1="3" y1="12" x2="3.01" y2="12"></line>
+              <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+            <span>Сводная таблица циклов</span>
+          </button>
+        </div>
+
+        <!-- Фильтр по типу занятий -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" id="typeFilters">
+          <button data-filter="all" onclick="setFilter('all')" class="filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-slate-900 text-white shadow-sm">
+            Все занятия
+          </button>
+          <button data-filter="practice" onclick="setFilter('practice')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-slate-200/70">
+            Практика / Семинары
+          </button>
+          <button data-filter="lecture" onclick="setFilter('lecture')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-slate-200/70">
+            Лекции (Л.)
+          </button>
+          <button data-filter="sport" onclick="setFilter('sport')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-slate-200/70">
+            Физкультура
+          </button>
+        </div>
+      </div>
+
+      <!-- Навигация по неделям (показывается только в режиме "По неделям") -->
+      <div id="weekSelectorPanel" class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <button onclick="changeWeek(-1)" id="prevWeekBtn" class="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 transition disabled:opacity-40 disabled:pointer-events-none" title="Предыдущая неделя">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+
+          <div class="relative flex-1 sm:w-80">
+            <select id="weekSelect" onchange="selectWeekIndex(this.value)" class="w-full appearance-none bg-slate-50 border border-slate-200 hover:border-med-400 focus:border-med-600 focus:ring-2 focus:ring-med-100 rounded-xl px-3.5 py-2.5 pr-9 text-sm font-semibold text-slate-800 outline-none transition cursor-pointer">
+              <!-- Заполняется через JS -->
+            </select>
+            <svg class="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+
+          <button onclick="changeWeek(1)" id="nextWeekBtn" class="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 transition disabled:opacity-40 disabled:pointer-events-none" title="Следующая неделя">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Быстрый выбор месяца и бейдж числителя/знаменателя -->
+        <div class="flex items-center justify-between sm:justify-end gap-2 flex-wrap">
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+            <button onclick="jumpToMonth(9)" class="month-jump px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white hover:text-med-600 transition">Сент</button>
+            <button onclick="jumpToMonth(10)" class="month-jump px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white hover:text-med-600 transition">Окт</button>
+            <button onclick="jumpToMonth(11)" class="month-jump px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white hover:text-med-600 transition">Нояб</button>
+            <button onclick="jumpToMonth(12)" class="month-jump px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white hover:text-med-600 transition">Дек</button>
+          </div>
+
+          <span id="weekParityBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-med-50 text-med-700 border border-med-200">
+            <span class="w-2 h-2 rounded-full bg-med-600 animate-pulse"></span>
+            <span>Знаменатель</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- БАННЕР ОСОБЫХ ДАТ НЕДЕЛИ (например, выходной 04/11 или перенос 03/11) -->
+    <div id="weekNoticeBanner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 sm:px-5 flex items-start sm:items-center gap-3 text-amber-900">
+      <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <div id="weekNoticeText" class="text-xs sm:text-sm font-medium leading-relaxed"></div>
+    </div>
+
+    <!-- РЕЖИМ 1: РАСПИСАНИЕ НА ВЫБРАННУЮ НЕДЕЛЮ (Пн - Пт) -->
+    <section id="weeklyViewContainer" class="space-y-4">
+      <!-- Рендерится динамически через JS -->
+    </section>
+
+    <!-- РЕЖИМ 2: СВОДНАЯ ТАБЛИЦА ЦИКЛОВ (СЕНТЯБРЬ – ДЕКАБРЬ) -->
+    <section id="summaryViewContainer" class="hidden space-y-5">
+      <!-- Рендерится динамически через JS -->
+    </section>
+
+    <!-- СПОЙЛЕР: ЗАНЯТИЯ ПОСЛЕ НОВОГО ГОДА (ЯНВАРЬ) -->
+    <section class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+      <button onclick="toggleJanuarySpoiler()" class="w-full px-4 sm:px-6 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition">
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center font-mono text-xs font-bold">01</span>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-800">После Нового года (Январь: 11/01 – 22/01)</h3>
+            <p class="text-xs text-slate-500">Занятия и лекции, которые идут только в январе перед зачётной сессией</p>
+          </div>
+        </div>
+        <svg id="januaryChevron" class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      <div id="januaryContent" class="hidden border-t border-slate-100 px-4 sm:px-6 py-4 bg-slate-50/60">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200/80">
+            <div class="font-bold text-slate-800 mb-1.5 flex items-center justify-between">
+              <span>Понедельник</span>
+              <span class="font-mono text-xs text-slate-400">11/01, 18/01</span>
+            </div>
+            <ul class="space-y-1.5 text-slate-600">
+              <li><span class="font-mono font-semibold text-slate-800">08:30–10:00</span> — Безопасность жизнедеятельности (11/01–18/01)</li>
+              <li><span class="font-mono font-semibold text-med-600">10:40–12:10</span> — Гистология, эмбриология, цитология (только 11/01–18/01, 2 дня)</li>
+              <li><span class="font-mono font-semibold text-slate-800">12:20–13:50</span> — Гистология, эмбриология, цитология (11/01–18/01)</li>
+              <li><span class="font-mono font-semibold text-med-600">14:00–15:30</span> — <b>Л.</b> Медицинская биология (только 18/01, корп. 4 левое крыло)</li>
+              <li><span class="font-mono font-semibold text-slate-800">14:10–15:40</span> — <b>Л.</b> Биоорганическая химия (11/01, ауд. № 2 корп. 6)</li>
+              <li><span class="font-mono font-semibold text-med-600">16:40–18:10</span> — <b>Л.</b> Физическая культура и спорт (только 18/01, малая ауд. корп. 4 УКБ № 1)</li>
+            </ul>
+          </div>
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200/80">
+            <div class="font-bold text-slate-800 mb-1.5 flex items-center justify-between">
+              <span>Вторник – Пятница</span>
+              <span class="font-mono text-xs text-slate-400">12/01 – 21/01</span>
+            </div>
+            <ul class="space-y-1.5 text-slate-600">
+              <li><b>Вт:</b> <span class="font-mono text-slate-800">12:20–13:50</span> <b>Л.</b> Мед. биология (12/01) / <b>Л.</b> Гистология (19/01); <span class="font-mono text-slate-800">14:00</span> Анатомия (12/01–19/01); <span class="font-mono text-slate-800">16:00</span> Биоорг. химия (12/01)</li>
+              <li><b>Ср:</b> <span class="font-mono text-med-600">10:40–12:10</span> <b>Л.</b> Основы рос. государственности (только 13/01); <span class="font-mono text-slate-800">12:50</span> Физкультура ФОК (13/01–20/01)</li>
+              <li><b>Чт:</b> <span class="font-mono text-slate-800">14:00</span> Анатомия (14/01–21/01); <span class="font-mono text-slate-800">16:10</span> Основы рос. государственности (14/01)</li>
+              <li><b>Пт:</b> <span class="font-mono text-med-600">08:30–10:00</span> Анатомия (только 15/01); <span class="font-mono text-slate-800">10:30</span> Биофизика (15/01); <span class="font-mono text-slate-800">12:50</span> Практика (15/01)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ИНФОРМАЦИОННЫЙ БЛОК «ПАМЯТКА СЕМЕСТРА» -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center gap-2.5 mb-4">
+        <div class="w-8 h-8 rounded-xl bg-med-50 text-med-600 flex items-center justify-center border border-med-100">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Памятка осеннего семестра</h2>
+          <p class="text-xs text-slate-500">Ключевые даты, праздничные выходные и список зачётов</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Сроки семестра и практики -->
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Учебный график</div>
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-slate-600">Осенний семестр:</span>
+            <span class="font-mono font-bold text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200">01/09 – 22/01</span>
+          </div>
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-slate-600">Учебная практика (дискр.):</span>
+            <span class="font-mono font-bold text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200">01/09 – 22/01</span>
+          </div>
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-slate-600">Зимние каникулы:</span>
+            <span class="font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">25/01 – 05/02</span>
+          </div>
+        </div>
+
+        <!-- Выходные и праздники -->
+        <div class="bg-med-50/50 rounded-xl p-4 border border-med-100 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-med-600">Выходные праздничные дни</div>
+          <div class="space-y-2 text-sm">
+            <div class="flex items-start gap-2">
+              <span class="font-mono font-bold text-med-700 bg-white px-2 py-0.5 rounded border border-med-200 text-xs shrink-0 mt-0.5">04/11</span>
+              <span class="text-slate-700 text-xs sm:text-sm">День народного единства (среда — занятий нет)</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="font-mono font-bold text-med-700 bg-white px-2 py-0.5 rounded border border-med-200 text-xs shrink-0 mt-0.5">31/12–08/01</span>
+              <span class="text-slate-700 text-xs sm:text-sm">Новогодние праздники</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Зачёты -->
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Зачёты в семестре (6)</div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700">Основы рос. государственности</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700">Биофизика</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700">Биоорганическая химия</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700">Физическая культура и спорт</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700">Медицинская биология</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700">История медицины</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    СГМУ им. В. И. Разумовского • Лечебное дело / Педиатрия • 1 курс, Группа № 9 • Составлено специально для удобной учёбы ❤️
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И ОПРЕДЕЛЕНИЕ ТЕКУЩЕГО ДНЯ ("СЕГОДНЯ")
+    // =========================================================================
+    let state = {
+      view: "weekly",       // "weekly" | "summary"
+      weekIndex: 1,
+      filter: "all",        // "all" | "practice" | "lecture" | "sport"
+      todayStr: "",         // Текущая дата в формате "ДД/ММ"
+      isSemesterNow: false  // Идёт ли сейчас осенний семестр (Сент–Дек)
+    };
+
+    function getRealTodayInfo() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const todayStr = `${dd}/${mm}`;
+
+      // Проверяем, попадает ли сегодняшняя дата в одну из недель расписания (включая выходные Сб/Вс)
+      for (let i = 0; i < WEEKS_DATA.length; i++) {
+        const w = WEEKS_DATA[i];
+        if ([w.mon, w.tue, w.wed, w.thu, w.fri].includes(todayStr)) {
+          return { weekIndex: i, todayStr, isSemesterNow: true };
+        }
+        // Проверка на субботу/воскресенье этой же недели
+        const [fDay, fMonth] = w.fri.split("/").map(Number);
+        const satDate = new Date(now.getFullYear(), fMonth - 1, fDay + 1);
+        const sunDate = new Date(now.getFullYear(), fMonth - 1, fDay + 2);
+        const satStr = `${String(satDate.getDate()).padStart(2, "0")}/${String(satDate.getMonth() + 1).padStart(2, "0")}`;
+        const sunStr = `${String(sunDate.getDate()).padStart(2, "0")}/${String(sunDate.getMonth() + 1).padStart(2, "0")}`;
+        if (todayStr === satStr || todayStr === sunStr) {
+          return { weekIndex: i, todayStr, isSemesterNow: true };
+        }
+      }
+
+      // Если открыто вне периода Сент–Дек (например, летом или в феврале), открываем 1-ю полную неделю
+      return { weekIndex: 1, todayStr, isSemesterNow: false };
+    }
+
+    // Определение живого статуса пары на сегодняшний день ("Идёт сейчас", "Следующая", "Завершена")
+    function getLiveLessonStatus(timeRangeStr) {
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const [startStr, endStr] = timeRangeStr.split("–");
+      const [sh, sm] = startStr.split(":").map(Number);
+      const [eh, em] = endStr.split(":").map(Number);
+      const startMins = sh * 60 + sm;
+      const endMins = eh * 60 + em;
+
+      if (nowMins >= startMins && nowMins <= endMins) {
+        return { code: "active", label: "Идёт сейчас", minsLeft: endMins - nowMins };
+      }
+      if (nowMins < startMins) {
+        return { code: "upcoming", label: `Начало в ${startStr}`, minsToStart: startMins - nowMins };
+      }
+      return { code: "done", label: "Завершена" };
+    }
+
+    // =========================================================================
+    // 3. ИНИЦИАЛИЗАЦИЯ И УПРАВЛЕНИЕ UI
+    // =========================================================================
+    function init() {
+      const info = getRealTodayInfo();
+      state.weekIndex = info.weekIndex;
+      state.todayStr = info.todayStr;
+      state.isSemesterNow = info.isSemesterNow;
+
+      populateWeekDropdown();
+      render();
+
+      // Автоматически прокручиваем к сегодняшнему дню при открытии на телефоне
+      if (state.isSemesterNow) {
+        setTimeout(() => scrollToTodayCard(false), 180);
+      }
+    }
+
+    function jumpToToday() {
+      const info = getRealTodayInfo();
+      state.todayStr = info.todayStr;
+      state.isSemesterNow = info.isSemesterNow;
+      state.weekIndex = info.weekIndex;
+
+      if (state.view !== "weekly") {
+        switchView("weekly");
+      } else {
+        document.getElementById("weekSelect").value = state.weekIndex;
+        render();
+      }
+
+      setTimeout(() => scrollToTodayCard(true), 100);
+    }
+
+    function scrollToTodayCard(showToastIfOutside) {
+      const todayEl = document.getElementById("todayDayCard");
+      if (todayEl) {
+        const headerHeight = document.querySelector("header").offsetHeight || 72;
+        const y = todayEl.getBoundingClientRect().top + window.scrollY - headerHeight - 12;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      } else if (showToastIfOutside) {
+        const noticeBanner = document.getElementById("weekNoticeBanner");
+        const noticeText = document.getElementById("weekNoticeText");
+        noticeBanner.classList.remove("hidden");
+        noticeText.innerHTML = `Сегодня <b>${state.todayStr}</b> — сейчас вне учебного графика Сентябрь–Декабрь (или выходной день). Показана актуальная учебная неделя.`;
+      }
+    }
+
+    function jumpToMonth(monthNum) {
+      const monthStr = monthNum < 10 ? `0${monthNum}` : `${monthNum}`;
+      const foundIdx = WEEKS_DATA.findIndex(w => w.mon.endsWith(`/${monthStr}`) || w.fri.endsWith(`/${monthStr}`));
+      if (foundIdx !== -1) {
+        state.weekIndex = foundIdx;
+        document.getElementById("weekSelect").value = foundIdx;
+        render();
+      }
+    }
+
+    function toggleJanuarySpoiler() {
+      const content = document.getElementById("januaryContent");
+      const chevron = document.getElementById("januaryChevron");
+      content.classList.toggle("hidden");
+      chevron.classList.toggle("rotate-180");
+    }
+
+    // =========================================================================
+    // 4. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ОФОРМЛЕНИЯ КАРТОЧЕК
+    // =========================================================================
+    function getLessonTypeStyle(type) {
+      switch (type) {
+        case "lecture":
+          return {
+            tag: "Поточная лекция",
+            border: "border-l-4 border-l-med-600",
+            badgeBg: "bg-med-50 text-med-700 border-med-200",
+            timeColor: "text-med-600"
+          };
+        case "sport":
+          return {
+            tag: "Физкультура",
+            border: "border-l-4 border-l-emerald-500",
+            badgeBg: "bg-emerald-50 text-emerald-700 border-emerald-200",
+            timeColor: "text-emerald-700"
+          };
+        default:
+          return {
+            tag: "Практика / Семинар",
+            border: "border-l-4 border-l-slate-700",
+            badgeBg: "bg-slate-100 text-slate-700 border-slate-200",
+            timeColor: "text-slate-900"
+          };
+      }
+    }
+
+    // =========================================================================
+    // 5. РЕНДЕРИНГ РЕЖИМА "ПО НЕДЕЛЯМ / ДАТАМ"
+    // =========================================================================
+    function renderWeeklyView() {
+      const week = WEEKS_DATA[state.weekIndex];
+      const container = document.getElementById("weeklyViewContainer");
+
+      // Обновляем шапку и кнопки навигации
+      document.getElementById("headerWeekLabel").textContent = `${week.mon} – ${week.fri} • ${week.parity === "Числитель" ? "Числ." : "Знам."}`;
+      document.getElementById("prevWeekBtn").disabled = state.weekIndex === 0;
+      document.getElementById("nextWeekBtn").disabled = state.weekIndex === WEEKS_DATA.length - 1;
+
+      const parityBadge = document.getElementById("weekParityBadge");
+      if (week.parity === "Числитель") {
+        parityBadge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-med-50 text-med-700 border border-med-200";
+        parityBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-med-600"></span><span>Числитель</span>`;
+      } else {
+        parityBadge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200";
+        parityBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-600"></span><span>Знаменатель</span>`;
+      }
+
+      // Баннер подсказки для недели
+      const noticeBanner = document.getElementById("weekNoticeBanner");
+      const noticeText = document.getElementById("weekNoticeText");
+      if (week.note) {
+        noticeBanner.classList.remove("hidden");
+        noticeText.textContent = week.note;
+      } else {
+        noticeBanner.classList.add("hidden");
+      }
+
+      // Генерация карточек по каждому дню (Пн - Пт)
+      let html = "";
+      DAYS_META.forEach(dayObj => {
+        const dateStr = week[dayObj.key];
+        const isToday = dateStr === state.todayStr;
+        const isHoliday = dateStr === "04/11" || dateStr === "31/12" || dateStr === "01/01";
+
+        // Фильтруем пары, которые проходят ИМЕННО в эту дату
+        let dayLessons = LESSONS.filter(l => l.day === dayObj.key && l.dates.includes(dateStr));
+        if (state.filter !== "all") {
+          dayLessons = dayLessons.filter(l => l.type === state.filter);
+        }
+
+        // Сортируем по времени начала
+        dayLessons.sort((a, b) => a.time.localeCompare(b.time));
+
+        // Ищем первую предстоящую пару на сегодня, чтобы подсветить её
+        let firstUpcomingId = null;
+        if (isToday && !isHoliday) {
+          for (const l of dayLessons) {
+            const stLive = getLiveLessonStatus(l.time);
+            if (stLive.code === "active") {
+              firstUpcomingId = null; // уже есть активная пара
+              break;
+            }
+            if (stLive.code === "upcoming" && !firstUpcomingId) {
+              firstUpcomingId = l.id;
+              break;
+            }
+          }
+        }
+
+        html += `
+          <div ${isToday ? 'id="todayDayCard"' : ''} class="bg-white rounded-2xl border ${isToday ? 'border-2 border-med-600 today-card-glow' : 'border-slate-200/90 shadow-sm'} overflow-hidden animate-card transition-all">
+            <!-- Заголовок дня -->
+            <div class="px-4 sm:px-6 py-3 ${isToday ? 'bg-med-50/90 border-b border-med-200' : 'bg-slate-50/90 border-b border-slate-200/80'} flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl ${isToday ? 'bg-med-600 text-white shadow-sm' : isHoliday ? 'bg-med-100 text-med-700' : 'bg-white text-slate-800 border border-slate-200'} font-bold text-xs flex items-center justify-center">
+                  ${dayObj.short}
+                </span>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-sm sm:text-base font-bold ${isToday ? 'text-med-900' : 'text-slate-900'}">${dayObj.name}</h3>
+                  ${isToday ? `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-med-600 text-white shadow-2xs">
+                      <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                      Сегодня
+                    </span>
+                  ` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs sm:text-sm font-bold px-2.5 py-1 rounded-lg ${isToday ? 'bg-med-600 text-white' : 'bg-white border border-slate-200 text-slate-700'}">
+                  ${dateStr}
+                </span>
+                ${!isHoliday ? `<span class="hidden sm:inline-block text-xs font-medium text-slate-400">${dayLessons.length} ${pluralizePairs(dayLessons.length)}</span>` : ''}
+              </div>
+            </div>
+
+            <!-- Список занятий дня -->
+            <div class="p-3 sm:p-4">
+              ${isHoliday ? `
+                <div class="py-5 px-4 rounded-xl bg-med-50/70 border border-med-100 text-center">
+                  <div class="text-sm font-bold text-med-700">Праздничный выходной день</div>
+                  <div class="text-xs text-med-600/80 mt-0.5">${dateStr === '04/11' ? 'День народного единства — занятий нет' : 'Новогодние праздники'}</div>
+                </div>
+              ` : dayLessons.length === 0 ? `
+                <div class="py-4 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs sm:text-sm text-slate-400">
+                  Занятий по выбранному фильтру в этот день нет
+                </div>
+              ` : `
+                <div class="space-y-2.5">
+                  ${dayLessons.map(lesson => {
+                    const st = getLessonTypeStyle(lesson.type);
+                    const isFirst = lesson.dates[0] === dateStr && lesson.dates.length > 1;
+                    const isLast = lesson.dates[lesson.dates.length - 1] === dateStr && lesson.dates.length > 1;
+
+                    // Живой статус, если это сегодняшняя карточка
+                    const live = isToday ? getLiveLessonStatus(lesson.time) : null;
+                    const isActiveNow = live && live.code === "active";
+                    const isNextUp = live && lesson.id === firstUpcomingId;
+                    const isFinishedToday = live && live.code === "done";
+
+                    return `
+                      <div class="p-3.5 sm:p-4 rounded-xl border transition ${isActiveNow ? 'bg-med-50/60 border-med-400 ring-2 ring-med-500/20' : isNextUp ? 'bg-amber-50/50 border-amber-300' : isFinishedToday ? 'bg-slate-50/70 border-slate-200/60 opacity-65' : 'bg-white border-slate-200/80 hover:border-slate-300'} ${st.border} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                          <!-- Время -->
+                          <div class="flex items-center justify-between sm:justify-start gap-2 shrink-0 sm:w-32">
+                            <span class="font-mono text-sm sm:text-base font-bold ${isActiveNow ? 'text-med-600' : st.timeColor}">${lesson.time}</span>
+                            <div class="flex items-center gap-1.5 sm:hidden">
+                              ${isActiveNow ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-med-600 text-white animate-pulse">Идёт сейчас</span>` : ''}
+                              ${isNextUp ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white">Следующая</span>` : ''}
+                              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${st.badgeBg}">${st.tag}</span>
+                            </div>
+                          </div>
+
+                          <!-- Название и локация -->
+                          <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                              <h4 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${lesson.title}</h4>
+                              ${isActiveNow ? `<span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-med-600 text-white"><span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>Идёт сейчас (осталось ${live.minsLeft} мин)</span>` : ''}
+                              ${isNextUp ? `<span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">Следующая пара</span>` : ''}
+                              ${isFirst ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-100 text-sky-800">Старт цикла</span>` : ''}
+                              ${isLast ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800">Финал цикла до НГ</span>` : ''}
+                            </div>
+                            <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-1">
+                              <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                              </svg>
+                              <span>${lesson.location}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Правый бейдж типа -->
+                        <div class="hidden sm:flex flex-col items-end shrink-0 gap-1">
+                          <span class="text-xs font-semibold px-2.5 py-1 rounded-lg border ${st.badgeBg}">
+                            ${st.tag}
+                          </span>
+                          <span class="text-[11px] font-mono text-slate-400">
+                            ${isFinishedToday ? 'Пара прошла • ' : ''}Занятие ${lesson.dates.indexOf(dateStr) + 1} из ${lesson.dates.length}
+                          </span>
+                        </div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 6. РЕНДЕРИНГ РЕЖИМА "СВОДНАЯ ТАБЛИЦА ЦИКЛОВ (СЕНТЯБРЬ – ДЕКАБРЬ)"
+    // =========================================================================
+    function renderSummaryView() {
+      const container = document.getElementById("summaryViewContainer");
+
+      let html = `
+        <div class="bg-med-50/70 border border-med-100 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="text-xs sm:text-sm text-slate-700">
+            <span class="font-bold text-med-700">Сводная карта циклов до Нового года:</span> здесь собраны все предметы группы № 9 с точными датами проведения в осенне-зимнем периоде (январские хвосты убраны в спойлер ниже).
+          </div>
+        </div>
+      `;
+
+      DAYS_META.forEach(dayObj => {
+        let dayLessons = LESSONS.filter(l => l.day === dayObj.key);
+        if (state.filter !== "all") {
+          dayLessons = dayLessons.filter(l => l.type === state.filter);
+        }
+        dayLessons.sort((a, b) => a.time.localeCompare(b.time));
+
+        if (dayLessons.length === 0) return;
+
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-card">
+            <div class="px-4 sm:px-6 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-med-600 text-white font-bold text-xs flex items-center justify-center">
+                  ${dayObj.short}
+                </span>
+                <h3 class="text-sm sm:text-base font-bold tracking-wide">${dayObj.name}</h3>
+              </div>
+              <span class="text-xs text-slate-300 font-medium">${dayLessons.length} ${pluralizeItems(dayLessons.length)} в сетке</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
+                    <th class="py-3 px-4 sm:px-6 w-36">Время</th>
+                    <th class="py-3 px-4">Дисциплина и аудитория</th>
+                    <th class="py-3 px-4 sm:px-6 w-64">Даты до Нового года</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                  ${dayLessons.map(lesson => {
+                    const st = getLessonTypeStyle(lesson.type);
+                    return `
+                      <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4 sm:px-6 align-top">
+                          <div class="font-mono font-bold text-sm ${st.timeColor}">${lesson.time}</div>
+                          <span class="inline-block mt-1 text-[11px] font-semibold px-2 py-0.5 rounded-md border ${st.badgeBg}">
+                            ${st.tag}
+                          </span>
+                        </td>
+                        <td class="py-3.5 px-4 align-top">
+                          <div class="font-bold text-slate-900 text-sm sm:text-base">${lesson.title}</div>
+                          <div class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                              <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            <span>${lesson.location}</span>
+                          </div>
+                        </td>
+                        <td class="py-3.5 px-4 sm:px-6 align-top">
+                          <div class="font-mono text-xs font-semibold text-slate-800 bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200/80">
+                            ${lesson.periodText}
+                          </div>
+                          ${lesson.badge ? `
+                            <div class="mt-1.5 inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-med-50 text-med-700 border border-med-200">
+                              ${lesson.badge}
+                            </div>
+                          ` : ''}
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function render() {
+      if (state.view === "weekly") {
+        renderWeeklyView();
+      } else {
+        renderSummaryView();
+      }
+    }
+
+    function pluralizePairs(n) {
+      if (n % 10 === 1 && n % 100 !== 11) return "пара";
+      if ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) return "пары";
+      return "пар";
+    }
+
+    function pluralizeItems(n) {
+      if (n % 10 === 1 && n % 100 !== 11) return "дисциплина";
+      if ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) return "дисциплины";
+      return "дисциплин";
+    }
+
+    // Запуск при загрузке страницы
+    window.onload = function () {
+      init();
+    };
+  </script>
+</body>
+</html>
