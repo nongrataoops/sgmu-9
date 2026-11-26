@@ -23,7 +23,7 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
+            mono: ['JetBrains Mono', 'monospace']
           },
           colors: {
             med: {
@@ -33,14 +33,15 @@
               500: '#EF4444',
               600: '#DC2626',
               700: '#B91C1C',
-              900: '#7F1D1D',
+              900: '#7F1D1D'
             }
           }
         }
       }
-    }
+    };
   </script>
   <style>
+    /* Чистый светлый фон с аккуратной медицинской сеткой */
     body {
       background-color: #F8FAFC;
       color: #0F172A;
@@ -48,15 +49,23 @@
       padding-bottom: env(safe-area-inset-bottom);
     }
 
+    .med-grid-bg {
+      background-image: radial-gradient(#CBD5E1 0.85px, transparent 0.85px);
+      background-size: 20px 20px;
+    }
+
     .ios-safe-header {
       padding-top: max(0.75rem, env(safe-area-inset-top));
     }
 
-    .med-grid-bg {
-      background-image: radial-gradient(#CBD5E1 0.8px, transparent 0.8px);
-      background-size: 20px 20px;
+    /* Тонкая статичная рубиново-ледяная полоса по верхнему краю шапки */
+    .festive-top-bar {
+      height: 3px;
+      width: 100%;
+      background: linear-gradient(90deg, #DC2626 0%, #FDA4AF 32%, #7DD3FC 68%, #DC2626 100%);
     }
 
+    /* Плавная отрисовка ЭКГ-линии в шапке */
     @keyframes ecgDraw {
       0% { stroke-dashoffset: 320; }
       100% { stroke-dashoffset: 0; }
@@ -81,9 +90,16 @@
       animation: fadeSlideUp 0.22s ease-out forwards;
     }
 
+    /* Зимне-рубиновое свечение карточки «СЕГОДНЯ» */
     .today-card-glow {
       border-color: #DC2626 !important;
-      box-shadow: 0 12px 28px -6px rgba(220, 38, 38, 0.18), 0 4px 10px -3px rgba(220, 38, 38, 0.08) !important;
+      box-shadow:
+        0 12px 28px -6px rgba(220, 38, 38, 0.18),
+        0 4px 12px -3px rgba(56, 189, 248, 0.12) !important;
+    }
+
+    .today-frost-header {
+      background: linear-gradient(115deg, rgba(254, 226, 226, 0.92) 0%, rgba(255, 241, 242, 0.94) 55%, rgba(224, 242, 254, 0.92) 100%);
     }
 
     ::-webkit-scrollbar {
@@ -104,15 +120,27 @@
 </head>
 <body class="med-grid-bg min-h-screen flex flex-col">
 
-  <!-- Шапка в медицинском стиле -->
-  <header class="ios-safe-header bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-3 flex items-center justify-between gap-2">
+  <!-- Шапка в медицинско-новогоднем стиле -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <!-- Тонкая статичная праздничная полоса сверху -->
+    <div class="festive-top-bar"></div>
+
+    <div class="ios-safe-header max-w-6xl mx-auto px-4 sm:px-6 pb-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-med-600 flex items-center justify-center text-white shadow-md shadow-red-600/20 shrink-0">
-          <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="currentColor">
+        <!-- Иконка медицинского креста со статичной новогодней шапочкой в левом верхнем углу -->
+        <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-med-500 to-med-700 flex items-center justify-center text-white shadow-md shadow-red-600/20 shrink-0 overflow-visible">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7V3z"/>
           </svg>
+          <!-- Минималистичная статичная новогодняя шапочка с белым помпоном -->
+          <svg class="w-6 h-6 sm:w-7 sm:h-7 absolute -top-2.5 -left-2.5 pointer-events-none" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M27 21C25 12 18 7 9 9C12 13 12 18 11 22L27 21Z" fill="#DC2626" stroke="#991B1B" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M11 9C8.5 10 7 12.5 6.5 15.5" stroke="#B91C1C" stroke-width="2" stroke-linecap="round"/>
+            <rect x="10" y="21.5" width="19" height="4.6" rx="2.3" transform="rotate(-6 10 21.5)" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+            <circle cx="6" cy="16" r="3.1" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+          </svg>
         </div>
+
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 sm:gap-2">
             <h1 class="text-sm sm:text-xl font-extrabold tracking-tight text-slate-900 truncate">
@@ -126,11 +154,22 @@
       </div>
 
       <div class="flex items-center gap-3 shrink-0">
+        <!-- ЭКГ-линия со статичным кристаллом снежинки на правом конце -->
         <div class="hidden md:flex items-center text-med-500">
-          <svg class="w-24 h-7" viewBox="0 0 160 36" fill="none">
-            <path class="ecg-line" d="M0 18 H40 L48 18 L53 10 L58 26 L64 4 L71 32 L76 18 L85 18 L90 13 L95 18 H160" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <svg class="w-28 h-8" viewBox="0 0 164 36" fill="none" aria-hidden="true">
+            <path class="ecg-line" d="M0 18 H40 L48 18 L53 10 L58 26 L64 4 L71 32 L76 18 L85 18 L90 13 L95 18 H138" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Статичный геометрический кристалл снежинки -->
+            <g stroke="#0284C7" stroke-width="1.35" stroke-linecap="round">
+              <line x1="147" y1="10" x2="147" y2="26"/>
+              <line x1="140.1" y1="14" x2="153.9" y2="22"/>
+              <line x1="153.9" y1="14" x2="140.1" y2="22"/>
+              <polyline points="145.2 12 147 13.8 148.8 12"/>
+              <polyline points="145.2 24 147 22.2 148.8 24"/>
+              <circle cx="147" cy="18" r="1.4" fill="#E0F2FE"/>
+            </g>
           </svg>
         </div>
+
         <button id="btnToday" type="button" onclick="goToToday()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-med-600 hover:bg-med-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-sm shadow-red-600/25 transition cursor-pointer">
           <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
           <span>Сегодня</span>
@@ -244,23 +283,32 @@
     <!-- Режим 2: Сводная таблица циклов -->
     <section id="summaryViewContainer" class="hidden space-y-5"></section>
 
-    <!-- Спойлер: Занятия в январе (после Нового года) -->
-    <section class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-      <button type="button" onclick="toggleJanuarySpoiler()" class="w-full px-4 sm:px-6 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition cursor-pointer">
+    <!-- Спойлер: Занятия в январе (после Нового года) с ледяным акцентом -->
+    <section class="bg-white rounded-2xl border border-sky-200/80 overflow-hidden shadow-sm">
+      <button type="button" onclick="toggleJanuarySpoiler()" class="w-full px-4 sm:px-6 py-4 flex items-center justify-between text-left bg-gradient-to-r from-sky-50/70 via-white to-rose-50/35 hover:from-sky-50 hover:to-rose-50/50 transition cursor-pointer">
         <div class="flex items-center gap-3">
-          <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center font-mono text-xs font-bold">01</span>
+          <span class="px-2.5 h-8 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 inline-flex items-center gap-1.5 font-mono text-xs font-extrabold shrink-0">
+            <svg class="w-3.5 h-3.5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="12" y1="2" x2="12" y2="22"/>
+              <line x1="3.34" y1="7" x2="20.66" y2="17"/>
+              <line x1="20.66" y1="7" x2="3.34" y2="17"/>
+              <polyline points="9.5 4.5 12 7 14.5 4.5"/>
+              <polyline points="9.5 19.5 12 17 14.5 19.5"/>
+            </svg>
+            <span>01</span>
+          </span>
           <div>
             <h3 class="text-sm sm:text-base font-bold text-slate-800">После Нового года (Январь: 11/01 – 22/01)</h3>
             <p class="text-xs text-slate-500">Занятия и лекции, которые проходят в январе перед зачётами</p>
           </div>
         </div>
-        <svg id="januaryChevron" class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg id="januaryChevron" class="w-5 h-5 text-sky-600/70 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <polyline points="6 9 12 15 18 9"></polyline>
         </svg>
       </button>
-      <div id="januaryContent" class="hidden border-t border-slate-100 px-4 sm:px-6 py-4 bg-slate-50/60">
+      <div id="januaryContent" class="hidden border-t border-sky-100 px-4 sm:px-6 py-4 bg-sky-50/35">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
-          <div class="bg-white p-3.5 rounded-xl border border-slate-200/80">
+          <div class="bg-white p-3.5 rounded-xl border border-sky-200/60">
             <div class="font-bold text-slate-800 mb-1.5 flex items-center justify-between">
               <span>Понедельник</span>
               <span class="font-mono text-xs text-slate-400">11/01, 18/01</span>
@@ -274,7 +322,7 @@
               <li><span class="font-mono font-semibold text-med-600">16:40–18:10</span> — <b>Л.</b> Физическая культура и спорт (18/01, малая ауд. корп. 4 УКБ № 1)</li>
             </ul>
           </div>
-          <div class="bg-white p-3.5 rounded-xl border border-slate-200/80">
+          <div class="bg-white p-3.5 rounded-xl border border-sky-200/60">
             <div class="font-bold text-slate-800 mb-1.5 flex items-center justify-between">
               <span>Вторник – Пятница</span>
               <span class="font-mono text-xs text-slate-400">12/01 – 21/01</span>
@@ -321,16 +369,25 @@
           </div>
         </div>
 
-        <div class="bg-med-50/50 rounded-xl p-4 border border-med-100 space-y-2.5">
-          <div class="text-xs font-bold uppercase tracking-wider text-med-600">Выходные праздничные дни</div>
+        <div class="bg-gradient-to-br from-med-50/75 via-white to-sky-50/80 rounded-xl p-4 border border-med-100 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-med-600 flex items-center justify-between">
+            <span>Выходные праздничные дни</span>
+            <svg class="w-4 h-4 text-sky-500/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <line x1="12" y1="2" x2="12" y2="22"/>
+              <line x1="3.34" y1="7" x2="20.66" y2="17"/>
+              <line x1="20.66" y1="7" x2="3.34" y2="17"/>
+              <polyline points="9.5 4.5 12 7 14.5 4.5"/>
+              <polyline points="9.5 19.5 12 17 14.5 19.5"/>
+            </svg>
+          </div>
           <div class="space-y-2 text-sm">
-            <div class="flex items-start gap-2">
+            <div class="flex items-start gap-2 px-2 py-1">
               <span class="font-mono font-bold text-med-700 bg-white px-2 py-0.5 rounded border border-med-200 text-xs shrink-0 mt-0.5">04/11</span>
               <span class="text-slate-700 text-xs sm:text-sm">День народного единства (среда — занятий нет)</span>
             </div>
-            <div class="flex items-start gap-2">
-              <span class="font-mono font-bold text-med-700 bg-white px-2 py-0.5 rounded border border-med-200 text-xs shrink-0 mt-0.5">31/12–08/01</span>
-              <span class="text-slate-700 text-xs sm:text-sm">Новогодние праздники</span>
+            <div class="flex items-start gap-2 p-2 rounded-lg bg-sky-50/90 border border-sky-200/80">
+              <span class="font-mono font-bold text-sky-800 bg-white px-2 py-0.5 rounded border border-sky-200 text-xs shrink-0 mt-0.5">31/12–08/01</span>
+              <span class="text-slate-800 font-semibold text-xs sm:text-sm">Новогодние праздники</span>
             </div>
           </div>
         </div>
@@ -352,7 +409,7 @@
   </main>
 
   <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
-    СГМУ им. В. И. Разумовского • 1 курс • Группа № 9 • Осень–Зима ❤️
+    СГМУ им. В. И. Разумовского • 1 курс • Группа № 9 • Осень–Зима
   </footer>
 
   <script>
@@ -1034,8 +1091,21 @@
 
         html += `
           <div ${isToday ? 'id="todayDayCard"' : ''} class="bg-white rounded-2xl border ${isToday ? 'border-2 border-med-600 today-card-glow' : 'border-slate-200/90 shadow-sm'} overflow-hidden animate-card transition-all">
-            <div class="px-4 sm:px-6 py-3 ${isToday ? 'bg-med-50/90 border-b border-med-200' : 'bg-slate-50/90 border-b border-slate-200/80'} flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
+            <div class="relative px-4 sm:px-6 py-3 ${isToday ? 'today-frost-header border-b border-med-200' : 'bg-slate-50/90 border-b border-slate-200/80'} flex items-center justify-between overflow-hidden">
+              ${isToday ? `
+                <!-- Статичный водяной знак снежинки в правом верхнем углу карточки СЕГОДНЯ -->
+                <svg class="w-16 h-16 text-sky-500/15 absolute right-2 -top-2.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+                  <line x1="12" y1="2" x2="12" y2="22"/>
+                  <line x1="3.34" y1="7" x2="20.66" y2="17"/>
+                  <line x1="20.66" y1="7" x2="3.34" y2="17"/>
+                  <polyline points="9.5 4.5 12 7 14.5 4.5"/>
+                  <polyline points="9.5 19.5 12 17 14.5 19.5"/>
+                  <polyline points="4.5 10.5 7 9 6 6"/>
+                  <polyline points="18 18 17 15 19.5 13.5"/>
+                </svg>
+              ` : ''}
+
+              <div class="relative flex items-center gap-2.5">
                 <span class="w-8 h-8 rounded-xl ${isToday ? 'bg-med-600 text-white shadow-sm' : isHoliday ? 'bg-med-100 text-med-700' : 'bg-white text-slate-800 border border-slate-200'} font-bold text-xs flex items-center justify-center">
                   ${dayObj.short}
                 </span>
@@ -1049,7 +1119,7 @@
                   ` : ''}
                 </div>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="relative flex items-center gap-2">
                 <span class="font-mono text-xs sm:text-sm font-bold px-2.5 py-1 rounded-lg ${isToday ? 'bg-med-600 text-white' : 'bg-white border border-slate-200 text-slate-700'}">
                   ${dateStr}
                 </span>
@@ -1235,6 +1305,9 @@
       return "дисциплин";
     }
 
+    // =========================================================================
+    // 7. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+    // =========================================================================
     function init() {
       const info = getRealTodayInfo();
       state.weekIndex = info.weekIndex;
